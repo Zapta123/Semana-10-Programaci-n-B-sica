@@ -1,0 +1,117 @@
+#1 y 2. Crear y Guardar un Libro de Excel, 2. Escribir Datos en una Hoja de Excel
+import pandas as pd
+
+# Crear el DataFrame con estructura horizontal
+datos = pd.DataFrame({
+    'Producto': ["T-Bone"],
+    'Cantidad Inventario': [20],
+    'Precio': [220]
+})
+
+# Guardar en Excel
+datos.to_excel("Registro_Negocio.xlsx", sheet_name='Inventario', index=False)
+
+print("Registro exitoso")
+
+
+#3. Leer Datos de una Hoja de Excel
+
+import pandas as pd
+
+leer = pd.read_excel("Registro_Negocio.xlsx")
+
+print(leer) 
+
+#4. Modificar Datos en una Hoja de Excel
+
+import pandas as pd
+
+# Leer el archivo
+df = pd.read_excel("Registro_Negocio.xlsx", sheet_name='Inventario')
+
+# Modificar el precio
+df.loc[df["Producto"] == "T-Bone", "Precio"] = 300
+
+# Guardar los cambios
+df.to_excel("Registro_Negocio.xlsx", sheet_name='Inventario', index=False)
+
+print("Precio actualizado") 
+
+#5. Añadir Fórmulas a una Hoja de Excel
+
+import openpyxl
+
+# Cargar el archivo Excel
+wb = openpyxl.load_workbook("Registro_Negocio.xlsx")
+hoja = wb["Inventario"]
+
+# Añadir encabezado para la nueva columna
+hoja["D1"] = "Precio con IVA"
+
+# Aplicar fórmula a cada fila (desde la segunda en adelante)
+for fila in range(2, hoja.max_row + 1):
+    hoja[f"D{fila}"] = f"=C{fila}*1.16"  # Suponiendo que la columna C tiene el precio
+
+# Guardar cambios
+wb.save("Registro_Negocio.xlsx")
+
+print("Fórmulas añadidas correctamente") 
+
+# 1. Consulta de Personajes de Star Wars: 
+
+import requests
+
+# Lista para guardar personajes que comienzan con "L"
+personajes_L = []
+
+# Consultar los primeros 10 personajes (ID del 1 al 10)
+for i in range(1, 11):
+    url = f"https://swapi.dev/api/people/{i}/"
+    respuesta = requests.get(url)
+    
+    if respuesta.status_code == 200:
+        datos = respuesta.json()
+        nombre = datos['name']
+        altura = datos['height']
+        
+        if nombre.startswith('L'):
+            personajes_L.append({"Nombre": nombre, "Altura": altura})
+    else:
+        print(f"❌ Error al consultar el personaje {i}")
+
+# Mostrar resultados
+print("📋 Personajes que comienzan con 'L':")
+for personaje in personajes_L:
+    print(f"- {personaje['Nombre']} mide {personaje['Altura']} cm")
+
+# 2. Información del Clima Actual:
+
+import requests
+
+def obtener_clima(ciudad, api_key):
+    url = f"http://api.openweathermap.org/data/2.5/weather?q={ciudad}&appid={api_key}&units=metric&lang=es"
+
+    try:
+        respuesta = requests.get(url)
+        respuesta.raise_for_status()  # Lanza error si el código no es 200
+
+        datos = respuesta.json()
+        temperatura = datos['main']['temp']
+        humedad = datos['main']['humidity']
+        descripcion = datos['weather'][0]['description']
+
+        print(f"🌤️ Clima en {ciudad}:")
+        print(f"- Temperatura: {temperatura}°C")
+        print(f"- Humedad: {humedad}%")
+        print(f"- Descripción: {descripcion.capitalize()}")
+
+    except requests.exceptions.HTTPError:
+        print(f"❌ Ciudad '{ciudad}' no encontrada.")
+    except requests.exceptions.ConnectionError:
+        print("❌ Error de conexión. Verifica tu red.")
+    except Exception as e:
+        print(f"⚠️ Ocurrió un error inesperado: {e}")
+
+# 🔧 Reemplaza con tu API Key
+mi_api_key = "TU_API_KEY_AQUÍ"
+obtener_clima("Monterrey", mi_api_key)
